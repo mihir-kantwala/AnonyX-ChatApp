@@ -12,6 +12,7 @@ const getMessage = async (req, res) => {
     }
 
     const messages = await Message.find({ conversationId })
+      .populate('sender', 'username')
       .limit(50)
       .sort({ createdAt: 1 });
 

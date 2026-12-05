@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getMessages } from '../../apis/chatApis';
 import socket from '../../services/socket';
+import { formatMessageTime } from '../../utils/formatMessageTime';
 
 export default function ChatWindow({
   selectedChat,
@@ -10,8 +11,10 @@ export default function ChatWindow({
 }) {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([]);
+  console.log(messages);
 
   const typingTimeOut = useRef(null);
+  const messagesEndRef = useRef(null);
 
   const handleInputChange = (e) => {
     setMessage(e.target.value);
@@ -84,6 +87,12 @@ export default function ChatWindow({
     };
   }, [selectedChat?._id]);
 
+  useLayoutEffect(() => {
+    messagesEndRef.current?.scrollIntoView({
+      behavior: 'instant',
+    });
+  }, [messages]);
+
   if (!selectedChat) {
     return (
       <div className="flex-1 flex items-center justify-center bg-[#1e1e1e] text-white">
@@ -101,14 +110,6 @@ export default function ChatWindow({
       </div>
     );
   }
-
-  // const otherUser = selectedChat?.participants.find(
-  //   (participant) =>
-  //     participant._id.toString() !== currentUser?._id?.toString(),
-  // );
-  // console.log(selectedChat);
-
-  // const isOnline = onlineUsers.includes(otherUser?._id?.toString());
 
   const isGroup = selectedChat?.isGroup;
 
@@ -133,42 +134,14 @@ export default function ChatWindow({
   );
 
   return (
-    <section className="flex-1 flex flex-col min-w-0 bg-[#1e1e1e] text-white">
+    <section className="flex-1 flex flex-col min-w-0  text-white">
       {/* Chat Header */}
-      {/* {selectedChat && otherUser && (
-        <header className="h-19 px-6 bg-[#191919] border-b border-[#444] flex items-center gap-3">
-          <div className="w-11 h-11 rounded-full bg-[#383838] border border-[#555] flex items-center justify-center font-bold text-red-400 text-lg">
-            {otherUser.username[0].toUpperCase()}
-          </div>
-
-          <div>
-            <h2 className="font-semibold text-gray-100">
-              {otherUser.username}
-            </h2>
-
-            {typingUsers.length > 0 ? (
-              <p className="text-xs text-green-500 mt-1 animate-pulse">
-                Typing...
-              </p>
-            ) : isOnline ? (
-              <p className="text-xs text-green-500 flex items-center gap-1 mt-1">
-                <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />
-                Online
-              </p>
-            ) : (
-              <p className="text-xs text-gray-500 mt-1">Offline</p>
-            )}
-          </div>
-        </header>
-      )} */}
 
       {selectedChat && (
-        <header className="h-19 px-6 bg-[#191919] border-b border-[#444] flex items-center gap-3">
+        <header className="dropShadow px-6 p-4 bg-[#191919]  flex items-center gap-3">
           {/* Avatar */}
           <div className="w-11 h-11 rounded-full bg-[#383838] border border-[#555] flex items-center justify-center font-bold text-red-400 text-lg">
-            {isGroup
-              ? selectedChat.groupName?.[0]?.toUpperCase() || 'G'
-              : otherUser?.username?.[0]?.toUpperCase() || 'U'}
+            {isGroup ? '👥' : otherUser?.username?.[0]?.toUpperCase() || 'U'}
           </div>
 
           <div>
@@ -179,7 +152,7 @@ export default function ChatWindow({
 
             {/* GROUP CHAT STATUS */}
             {isGroup ? (
-              <div className="text-xs mt-1">
+              <div className="text-xs">
                 {typingParticipants.length > 0 ? (
                   <p className="text-green-500 animate-pulse">
                     {typingParticipants.map((user) => user.username).join(', ')}{' '}
@@ -213,57 +186,72 @@ export default function ChatWindow({
       )}
 
       {/* Messages */}
-      <div className="flex-1 justify-start overflow-y-auto p-6 space-y-4 bg-[#202020]">
-        {messages.map((msg) => (
-          <div
-            key={msg._id}
-            className={`flex ${
-              msg.sender === currentUser._id ? 'justify-end' : 'justify-start'
-            }`}
-          >
-            <div
-              className={`max-w-[70%] px-4 py-3 rounded-2xl ${
-                msg.sender === currentUser._id
-                  ? 'bg-red-600 text-white rounded-br-sm'
-                  : 'bg-[#303030] text-gray-200 border border-[#444] rounded-bl-sm'
-              }`}
-            >
-              <p className="text-sm wrap-break-words">{msg.text}</p>
+      <div className="flex-1 overflow-y-auto px-9 bg-[#202020]">
+        <div className="min-h-full flex flex-col justify-end space-y-4">
+          {messages.map((msg) => {
+            const senderId =
+              msg.sender?._id?.toString() || msg.sender?.toString();
 
-              <p
-                className={`text-[10px] text-right mt-1 ${
-                  msg.sender === currentUser._id
-                    ? 'text-red-200'
-                    : 'text-gray-500'
-                }`}
+            const isOwnMessage = senderId === currentUser?._id?.toString();
+
+            return (
+              <div
+                key={msg._id}
+                className={` flex ${
+                  isOwnMessage ? 'justify-end' : 'justify-start'
+                } `}
               >
-                {msg.time}
-              </p>
-            </div>
-          </div>
-        ))}
+                <div
+                  className={`max-w-[70%] px-4 py-3 cardShadow  rounded-2xl ${
+                    isOwnMessage
+                      ? 'bg-red-600 text-white rounded-br-sm '
+                      : 'bg-[#303030] text-gray-200 border border-[#444] rounded-bl-sm'
+                  }`}
+                >
+                  <div className="flex justify-between gap-8 items-baseline mb-2">
+                    {selectedChat?.isGroup && !isOwnMessage && (
+                      <p className="text-xs font-semibold text-red-400">
+                        {msg.sender?.username}
+                      </p>
+                    )}
+                    <p
+                      className={`text-[10px] text-right  ${
+                        isOwnMessage ? 'text-red-200' : 'text-gray-400'
+                      }`}
+                    >
+                      {formatMessageTime(msg.createdAt)}
+                    </p>
+                  </div>
+                  <p className="text-md wrap-break-word">{msg.text}</p>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Auto scroll target */}
+          <div ref={messagesEndRef} />
+        </div>
       </div>
 
       {/* Message Input */}
-      <form
-        onSubmit={handleSendMessage}
-        className="p-4 bg-[#191919] border-t border-[#444] flex gap-3"
-      >
-        <input
-          type="text"
-          placeholder="Type a message..."
-          value={message}
-          onChange={handleInputChange}
-          className="flex-1 bg-[#252525] border border-[#444] rounded-xl px-5 py-3 outline-none text-sm text-white placeholder:text-[#777] focus:border-red-500 focus:ring-1 focus:ring-red-500 transition"
-        />
+      <form onSubmit={handleSendMessage} className="px-4 pb-4 bg-[#202020] ">
+        <div className=" cardShadow flex gap-3  border-9 border-[#0f0f0f] rounded-3xl bg-[#0f0f0f] ">
+          <input
+            type="text"
+            placeholder="Type a message..."
+            value={message}
+            onChange={handleInputChange}
+            className="flex-1  bg-[#303030] rounded-2xl px-5 py-3 outline-none text-md text-white placeholder:text-[#777] focus:border-red-500 focus:ring-2 focus:ring-red-500 transition"
+          />
 
-        <button
-          type="submit"
-          disabled={!message.trim()}
-          className="px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed transition font-semibold"
-        >
-          Send
-        </button>
+          <button
+            type="submit"
+            disabled={!message.trim()}
+            className="px-6 py-3 bg-red-600 text-white rounded-2xl hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed transition font-semibold"
+          >
+            Send
+          </button>
+        </div>
       </form>
     </section>
   );

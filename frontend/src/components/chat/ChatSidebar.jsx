@@ -1,3 +1,4 @@
+import '../../App.css';
 import { useEffect, useState } from 'react';
 import {
   createConversation,
@@ -6,11 +7,13 @@ import {
   searchUsers,
 } from '../../apis/chatApis';
 import socket from '../../services/socket';
+import { formatMessageTime } from '../../utils/formatMessageTime';
 
 export default function ChatSidebar({
   selectedChat,
   onSelectChat,
   currentUser,
+  onlineUsers,
   onLogout,
 }) {
   const [search, setSearch] = useState('');
@@ -28,6 +31,7 @@ export default function ChatSidebar({
     const fetchChatList = async () => {
       try {
         const list = await getConversations();
+        console.log(list);
 
         setChatList(list.conversations || []);
       } catch (error) {
@@ -167,17 +171,19 @@ export default function ChatSidebar({
   };
 
   return (
-    <aside className="w-full md:w-80 h-full bg-[#1e1e1e] border-r border-[#444] flex flex-col justify-between text-white">
+    <aside className="w-full md:w-80 h-full bg-[#1e1e1e] border-r border-[#303030] flex flex-col justify-between text-white">
       <div>
         {/* Header */}
-        <div className="p-5 border-b border-[#444]">
+        <div className=" p-5 ">
           <h1 className="text-3xl font-bold">
             Anony<span className="text-red-500">X</span>
           </h1>
         </div>
 
+        <p className="border-b mx-4 border-[#424242]"></p>
+
         {/* Search */}
-        <div className="p-4 relative">
+        <div className="p-4 relative  ">
           <input
             type="text"
             name="search"
@@ -185,7 +191,7 @@ export default function ChatSidebar({
             autoComplete="off"
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search users..."
-            className="w-full px-4 py-3 bg-[#202020] border border-[#444] rounded-xl outline-none text-sm text-white placeholder:text-[#777] focus:border-red-500 transition"
+            className="cardShadow w-full px-4 py-3 bg-[#303030] border-3  border-[#444] rounded-xl outline-none text-sm text-white placeholder:text-[#777] focus:border-red-500 transition"
           />
 
           {/* Search Dropdown */}
@@ -227,52 +233,92 @@ export default function ChatSidebar({
         </div>
 
         {/* Chat List */}
-        {chatList.map((chat) => {
-          const isGroup = chat.isGroup;
+        <div className="px-4">
+          {chatList.map((chat) => {
+            const isGroup = chat.isGroup;
 
-          const otherUser = !isGroup
-            ? chat.participants.find(
-                (participant) => participant._id !== currentUser._id,
-              )
-            : null;
-          const displayName = chat.isGroup
-            ? chat.groupName
-            : otherUser?.username || 'Unknown User';
+            const otherUser = !isGroup
+              ? chat.participants.find(
+                  (participant) => participant._id !== currentUser._id,
+                )
+              : null;
+            const displayName = chat.isGroup
+              ? chat.groupName
+              : otherUser?.username || 'Unknown User';
 
-          return (
-            <button
-              key={chat._id}
-              onClick={() => onSelectChat(chat)}
-              className={`w-full p-3 mb-2 flex items-center gap-3 text-left rounded-xl border ${
-                selectedChat?._id === chat._id
-                  ? 'bg-[#303030] border-red-500/60'
-                  : 'border-transparent hover:bg-[#292929]'
-              }`}
-            >
-              <div className="w-12 h-12 rounded-full bg-[#383838] flex items-center justify-center font-bold text-red-400 text-xl">
-                {isGroup ? '👥' : displayName[0]?.toUpperCase() || '?'}
-              </div>
+            const isOnline = isGroup
+              ? false
+              : onlineUsers.includes(
+                  chat.participants
+                    ?.find(
+                      (p) => p._id.toString() !== currentUser?._id?.toString(),
+                    )
+                    ?._id?.toString(),
+                );
 
-              <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-sm truncate">
-                  {displayName}
-                </h3>
+            return (
+              <button
+                key={chat._id}
+                onClick={() => onSelectChat(chat)}
+                className={`cursor-pointer w-full p-3 mb-1 flex items-center gap-3 text-left rounded-xl  transition-colors   ${
+                  selectedChat?._id === chat._id
+                    ? 'bg-[#303030] border-[#f00] sideChatButtonInnerShadow border-r-5 '
+                    : 'border-transparent hover:bg-[#292929]'
+                }`}
+              >
+                {/* Avatar */}
+                {/* <div className="w-12 h-12 shrink-0 rounded-full bg-[#383838] flex items-center justify-center font-bold text-red-400 text-xl">
+                  {isGroup ? '👥' : displayName?.[0]?.toUpperCase() || '?'}
+                </div> */}
 
-                <p className="text-xs text-gray-500">
-                  {isGroup ? 'Group conversation' : 'Personal chat'}
-                </p>
-              </div>
-            </button>
-          );
-        })}
+                <div className="relative shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-[#383838] flex items-center justify-center font-bold text-red-400 text-xl">
+                    {isGroup ? '👥' : displayName?.[0]?.toUpperCase() || '?'}
+                  </div>
+
+                  {!isGroup && isOnline && (
+                    <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-[3px] border-[#383838] rounded-full" />
+                  )}
+                </div>
+
+                {/* Chat Details */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-semibold text-sm truncate">
+                      {displayName}
+                    </h3>
+
+                    <span className="text-xs text-gray-400 shrink-0">
+                      {formatMessageTime(chat.createdAt)}
+                    </span>
+                  </div>
+
+                  {/* Last Message */}
+                  <p className="text-sm text-gray-400 truncate max-w-40 ">
+                    {!chat.lastMessage ? (
+                      'No messages yet'
+                    ) : (
+                      <>
+                        {chat.lastMessage.sender?._id === currentUser?._id
+                          ? 'You'
+                          : chat.lastMessage.sender?.username || 'Unknown'}
+                        : {chat.lastMessage.text}
+                      </>
+                    )}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div>
+      <div className="flex flex-col gap-3 p-4">
         {/* Create Group */}
-        <div className="p-3 border-t border-[#444]">
+        <div className="cardShadow">
           <button
             onClick={() => setGroupModel(true)}
-            className="w-full bg-red-500 hover:bg-red-600 rounded-xl py-3 text-sm font-semibold transition"
+            className="w-full cursor-pointer bg-red-500 hover:bg-red-600 rounded-xl py-3 text-sm font-semibold transition"
           >
             + Create Group
           </button>
@@ -387,7 +433,7 @@ export default function ChatSidebar({
         </div>
 
         {/* Logged-in User */}
-        <div className="p-4 border-t border-[#444] bg-[#191919] flex items-center gap-3">
+        <div className="p-4  bg-[#111111] rounded-2xl cardShadow flex items-center gap-3">
           <div className="w-11 h-11 shrink-0 rounded-full bg-[#383838] border border-[#555] flex items-center justify-center font-bold text-red-400 text-lg">
             {currentUser?.username?.[0]?.toUpperCase() || 'U'}
           </div>
@@ -404,7 +450,7 @@ export default function ChatSidebar({
 
           <button
             onClick={onLogout}
-            className="text-xs font-semibold text-red-400 hover:text-red-300 border border-red-500/30 hover:bg-red-500/10 px-3 py-2 rounded-lg transition"
+            className="cursor-pointer text-sm font-semibold text-red-400 hover:text-white border border-red-500/30 hover:bg-red-600 px-3 py-2 rounded-lg transition"
           >
             Logout
           </button>

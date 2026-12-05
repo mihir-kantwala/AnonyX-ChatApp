@@ -103,6 +103,7 @@ export default function ChatPage() {
         selectedChat={selectedChat}
         onSelectChat={setSelectedChat}
         currentUser={user}
+        onlineUsers={onlineUsers}
         onLogout={logout}
       />
 

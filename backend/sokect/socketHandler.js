@@ -142,6 +142,8 @@ export const initializeSocket = (server) => {
           text: text.trim(),
         });
 
+        await message.populate('sender', 'username');
+
         // Update conversation
         conversation.lastMessage = message._id;
         conversation.updatedAt = new Date();

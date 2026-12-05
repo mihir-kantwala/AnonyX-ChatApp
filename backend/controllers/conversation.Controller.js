@@ -133,6 +133,14 @@ const getConversation = async (req, res) => {
       participants: userId,
     })
       .populate('participants', 'username')
+      .populate({
+        path: 'lastMessage',
+        select: 'text sender createdAt',
+        populate: {
+          path: 'sender',
+          select: 'username',
+        },
+      })
       .sort({ updatedAt: -1 });
 
     if (!conversations || conversations.length === 0) {
