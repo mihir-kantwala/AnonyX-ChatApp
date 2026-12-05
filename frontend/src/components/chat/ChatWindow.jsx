@@ -102,16 +102,40 @@ export default function ChatWindow({
     );
   }
 
+  // const otherUser = selectedChat?.participants.find(
+  //   (participant) =>
+  //     participant._id.toString() !== currentUser?._id?.toString(),
+  // );
+  // console.log(selectedChat);
+
+  // const isOnline = onlineUsers.includes(otherUser?._id?.toString());
+
+  const isGroup = selectedChat?.isGroup;
+
+  // Find other user for one-to-one chat
   const otherUser = selectedChat?.participants.find(
     (participant) =>
       participant._id.toString() !== currentUser?._id?.toString(),
   );
-  const isOnline = onlineUsers.includes(otherUser?._id?.toString());
+
+  // Find online participants in group
+  const onlineParticipants = selectedChat?.participants.filter(
+    (participant) =>
+      participant._id.toString() !== currentUser?._id?.toString() &&
+      onlineUsers.includes(participant._id.toString()),
+  );
+
+  // Find users who are typing
+  const typingParticipants = selectedChat?.participants.filter(
+    (participant) =>
+      participant._id.toString() !== currentUser?._id?.toString() &&
+      typingUsers.includes(participant._id.toString()),
+  );
 
   return (
     <section className="flex-1 flex flex-col min-w-0 bg-[#1e1e1e] text-white">
       {/* Chat Header */}
-      {selectedChat && otherUser && (
+      {/* {selectedChat && otherUser && (
         <header className="h-19 px-6 bg-[#191919] border-b border-[#444] flex items-center gap-3">
           <div className="w-11 h-11 rounded-full bg-[#383838] border border-[#555] flex items-center justify-center font-bold text-red-400 text-lg">
             {otherUser.username[0].toUpperCase()}
@@ -136,7 +160,58 @@ export default function ChatWindow({
             )}
           </div>
         </header>
+      )} */}
+
+      {selectedChat && (
+        <header className="h-19 px-6 bg-[#191919] border-b border-[#444] flex items-center gap-3">
+          {/* Avatar */}
+          <div className="w-11 h-11 rounded-full bg-[#383838] border border-[#555] flex items-center justify-center font-bold text-red-400 text-lg">
+            {isGroup
+              ? selectedChat.groupName?.[0]?.toUpperCase() || 'G'
+              : otherUser?.username?.[0]?.toUpperCase() || 'U'}
+          </div>
+
+          <div>
+            {/* Chat Name */}
+            <h2 className="font-semibold text-gray-100">
+              {isGroup ? selectedChat.groupName : otherUser?.username}
+            </h2>
+
+            {/* GROUP CHAT STATUS */}
+            {isGroup ? (
+              <div className="text-xs mt-1">
+                {typingParticipants.length > 0 ? (
+                  <p className="text-green-500 animate-pulse">
+                    {typingParticipants.map((user) => user.username).join(', ')}{' '}
+                    {typingParticipants.length === 1
+                      ? 'is typing...'
+                      : 'are typing...'}
+                  </p>
+                ) : (
+                  <p className="text-gray-500">
+                    {onlineParticipants.length} online
+                  </p>
+                )}
+              </div>
+            ) : (
+              /* ONE TO ONE CHAT STATUS */
+              <div className="text-xs mt-1">
+                {typingUsers.includes(otherUser?._id?.toString()) ? (
+                  <p className="text-green-500 animate-pulse">Typing...</p>
+                ) : onlineUsers.includes(otherUser?._id?.toString()) ? (
+                  <p className="text-green-500 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />
+                    Online
+                  </p>
+                ) : (
+                  <p className="text-gray-500">Offline</p>
+                )}
+              </div>
+            )}
+          </div>
+        </header>
       )}
+
       {/* Messages */}
       <div className="flex-1 justify-start overflow-y-auto p-6 space-y-4 bg-[#202020]">
         {messages.map((msg) => (

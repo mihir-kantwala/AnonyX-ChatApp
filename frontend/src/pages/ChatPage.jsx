@@ -87,7 +87,7 @@ export default function ChatPage() {
       if (conversationId !== selectedChat?._id) return;
 
       setTypingUsers((prev) => {
-        prev.filter((id) => id !== userId);
+        return prev.filter((id) => id !== userId);
       });
     });
 
