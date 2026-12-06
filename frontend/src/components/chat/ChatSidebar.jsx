@@ -171,7 +171,7 @@ export default function ChatSidebar({
   };
 
   return (
-    <aside className="w-full md:w-80 h-full bg-[#1e1e1e] border-r border-[#303030] flex flex-col justify-between text-white">
+    <aside className=" w-full md:w-80 h-full bg-[#1e1e1e] border-r border-[#303030] flex flex-col justify-between text-white">
       <div>
         {/* Header */}
         <div className=" p-5 ">
@@ -179,7 +179,6 @@ export default function ChatSidebar({
             Anony<span className="text-red-500">X</span>
           </h1>
         </div>
-
         <p className="border-b mx-4 border-[#424242]"></p>
 
         {/* Search */}
@@ -272,7 +271,7 @@ export default function ChatSidebar({
                 </div> */}
 
                 <div className="relative shrink-0">
-                  <div className="w-12 h-12 rounded-full bg-[#383838] flex items-center justify-center font-bold text-red-400 text-xl">
+                  <div className="w-12 h-12 border-3 border-[#555]  rounded-full bg-[#383838] flex items-center justify-center font-bold text-red-400 text-xl">
                     {isGroup ? '👥' : displayName?.[0]?.toUpperCase() || '?'}
                   </div>
 
@@ -350,7 +349,7 @@ export default function ChatSidebar({
                   value={groupName}
                   onChange={(e) => setGroupName(e.target.value)}
                   placeholder="Enter group name..."
-                  className="w-full px-4 py-3 bg-[#191919] border border-[#444] rounded-xl outline-none focus:border-red-500 mb-4"
+                  className="w-full px-4 py-3 bg-[#191919] border-3 border-[#444] rounded-xl outline-none focus:border-red-500 mb-4"
                 />
 
                 {/* Search Users */}
@@ -359,7 +358,7 @@ export default function ChatSidebar({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search users..."
-                  className="w-full px-4 py-3 bg-[#191919] border border-[#444] rounded-xl outline-none focus:border-red-500"
+                  className="w-full px-4 py-3 bg-[#191919] border-3 border-[#444] rounded-xl outline-none focus:border-red-500"
                 />
 
                 {/* Search Results */}
@@ -434,7 +433,7 @@ export default function ChatSidebar({
 
         {/* Logged-in User */}
         <div className="p-4  bg-[#111111] rounded-2xl cardShadow flex items-center gap-3">
-          <div className="w-11 h-11 shrink-0 rounded-full bg-[#383838] border border-[#555] flex items-center justify-center font-bold text-red-400 text-lg">
+          <div className="w-11 h-11 shrink-0 rounded-full bg-[#383838] border-3 border-[#555] flex items-center justify-center font-bold text-red-400 text-lg">
             {currentUser?.username?.[0]?.toUpperCase() || 'U'}
           </div>
 

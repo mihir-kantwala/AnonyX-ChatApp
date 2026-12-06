@@ -138,15 +138,15 @@ export default function ChatWindow({
       {/* Chat Header */}
 
       {selectedChat && (
-        <header className="dropShadow px-6 p-4 bg-[#191919]  flex items-center gap-3">
+        <header className=" px-6 p-4 bg-[#191919]  flex items-center gap-3">
           {/* Avatar */}
-          <div className="w-11 h-11 rounded-full bg-[#383838] border border-[#555] flex items-center justify-center font-bold text-red-400 text-lg">
+          <div className="w-11 h-11 rounded-full bg-[#383838] border-3 border-[#555] flex items-center justify-center font-bold text-red-400 text-lg">
             {isGroup ? '👥' : otherUser?.username?.[0]?.toUpperCase() || 'U'}
           </div>
 
           <div>
             {/* Chat Name */}
-            <h2 className="font-semibold text-gray-100">
+            <h2 className="font-semibold text-gray-100 ">
               {isGroup ? selectedChat.groupName : otherUser?.username}
             </h2>
 
@@ -168,7 +168,7 @@ export default function ChatWindow({
               </div>
             ) : (
               /* ONE TO ONE CHAT STATUS */
-              <div className="text-xs mt-1">
+              <div className="text-xs">
                 {typingUsers.includes(otherUser?._id?.toString()) ? (
                   <p className="text-green-500 animate-pulse">Typing...</p>
                 ) : onlineUsers.includes(otherUser?._id?.toString()) ? (
